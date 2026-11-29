@@ -4,3 +4,6 @@
 
 /* Approved original logo, unmodified */
 .brand-mark{display:none}.brand:before{content:"";display:block;width:72px;height:72px;background:url('/assets/limon%20y%20canela.jpg') center/contain no-repeat;flex-shrink:0}.hero-art{background:#1d224c url('/assets/limon%20y%20canela.jpg') center/min(76%,320px) auto no-repeat}.hero-art>*:not(.hero-caption){display:none}.feature-symbol{background:#1d224c url('/assets/limon%20y%20canela.jpg') center/min(80%,250px) auto no-repeat;border-radius:0;border:0}.feature-symbol>span{visibility:hidden}.footer-brand:before{width:88px;height:88px}.brand-name{font-size:21px}@media(max-width:600px){.brand:before{width:58px;height:58px}.brand-name{font-size:17px}.hero-art{background-size:min(80%,260px) auto}}
+
+/* Keep the low-resolution original logo at native-scale in navigation only. Restore editorial artwork in body. */
+.hero-art{background:#1d224c}.hero-art>*:not(.hero-caption){display:revert}.hero-stamp{display:block!important}.hero-circle{background:#ffce59}.hero-stamp .amp{color:#fff9e9}.hero-stamp{color:#fff9e9}.hero-arc{border-color:#51966b;opacity:.65}.hero-spark{color:#ffce59}.feature-symbol{background:#ffce59;border-radius:50%;border:1px solid #986536}.feature-symbol>span{visibility:visible;color:#1d224c}.footer-brand:before{width:72px;height:72px}
