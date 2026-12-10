@@ -5,6 +5,15 @@ if(!data){const parts=await Promise.all(Array.from({length:11},(_,i)=>fetch('dat
 const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin.value),'PBKDF2',false,['deriveKey']);
 const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:data.slice(0,16),iterations:600000},material,{name:'AES-GCM',length:256},false,['decrypt']);
 let plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.slice(28))}catch{msg.textContent='PIN incorrecto. Inténtalo de nuevo.';pin.value='';pin.focus();return}
-const content=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();document.open();document.write(content);document.close();
+let content=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const portraitParts=await Promise.all(Array.from({length:4},(_,i)=>fetch('portraits-'+i+'.txt').then(r=>{if(!r.ok)throw Error('portraits');return r.text()})));
+const portraitBytes=Uint8Array.from(atob(portraitParts.join('')),c=>c.charCodeAt(0));
+const portraitKey=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:portraitBytes.slice(0,16),iterations:600000},material,{name:'AES-GCM',length:256},false,['decrypt']);
+const portraitPlain=await crypto.subtle.decrypt({name:'AES-GCM',iv:portraitBytes.slice(16,28)},portraitKey,portraitBytes.slice(28));
+const portraits=JSON.parse(await new Response(new Blob([portraitPlain]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+content=content.replace(/const IMGS=(\{.*?\});document/, (all,json)=>'const IMGS='+JSON.stringify({...JSON.parse(json),...portraits})+';document');
+content=content.replace(/<img[^>]*data-img="45d81de410bd957f7afde9e3f47844bd"[^>]*>/,tag=>tag.replace('object-fit: cover;', 'object-fit: cover; object-position: 100% 50%;'));
+content=content.replace(/<img[^>]*data-img="c71a0ebf6bbc7530920762d704427d78"[^>]*>/,tag=>tag.replace('object-position: 50% 50%', 'object-position: 50% 61%'));
+document.open();document.write(content);document.close();
 }catch(err){msg.textContent='No se pudo cargar la propuesta. Verifica tu conexión e inténtalo nuevamente.'}finally{go.disabled=false}});
 </script></body></html>
